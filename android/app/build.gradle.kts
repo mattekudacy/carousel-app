@@ -1,6 +1,5 @@
 plugins {
     id("com.android.application")
-    id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -8,16 +7,12 @@ plugins {
 android {
     namespace = "com.carousel.carousel_app"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = "27.0.12077973"
+    ndkVersion = flutter.ndkVersion
 
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
-
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_11.toString()
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     defaultConfig {
@@ -32,17 +27,38 @@ android {
         multiDexEnabled = true
     }
 
+    // Fixed test key supplied by CI; local builds fall back to the debug key.
+    val testKeystorePath = System.getenv("TEST_KEYSTORE_PATH")
+    signingConfigs {
+        if (testKeystorePath != null) {
+            create("ciTest") {
+                storeFile = file(testKeystorePath)
+                storeType = "PKCS12"
+                storePassword = System.getenv("TEST_KEYSTORE_PASSWORD")
+                keyAlias = "carousel-test"
+                keyPassword = System.getenv("TEST_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // TODO: Use a separate release key before publishing to a store.
+            signingConfig = signingConfigs.getByName(
+                if (testKeystorePath != null) "ciTest" else "debug"
+            )
         }
     }
 }
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
 }
 
 flutter {
