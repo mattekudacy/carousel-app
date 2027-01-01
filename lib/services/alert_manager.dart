@@ -58,12 +58,13 @@ class AlertManager extends StateNotifier<AlertState> {
     // Check for arrival first
     if (hasArrived && !state.arrivalNotified) {
       debugPrint('AlertManager: Triggering arrival notification');
-      await _notificationService.showArrivalNotification(
-        stationName: destination.name,
-      );
+      // Mark before awaiting, so the next location fix can't send it twice.
       state = state.copyWith(
         arrivalNotified: true,
         lastAlertTime: DateTime.now(),
+      );
+      await _notificationService.showArrivalNotification(
+        stationName: destination.name,
       );
       return;
     }
@@ -81,17 +82,17 @@ class AlertManager extends StateNotifier<AlertState> {
           etaString = etaResult.etaToDestFormatted;
         }
 
-        await _notificationService.showStationAlert(
-          stationName: destination.name,
-          stationsAway: remaining,
-          eta: etaString,
-        );
-
         // Mark this threshold as triggered
         final newTriggered = Set<int>.from(state.triggeredThresholds)..add(remaining);
         state = state.copyWith(
           triggeredThresholds: newTriggered,
           lastAlertTime: DateTime.now(),
+        );
+
+        await _notificationService.showStationAlert(
+          stationName: destination.name,
+          stationsAway: remaining,
+          eta: etaString,
         );
       }
     }
@@ -121,24 +122,6 @@ class AlertManager extends StateNotifier<AlertState> {
 final alertManagerProvider = StateNotifierProvider<AlertManager, AlertState>((ref) {
   final notificationService = ref.watch(notificationServiceProvider);
   return AlertManager(notificationService, ref);
-});
-
-/// Provider that monitors progression and triggers alerts automatically
-/// This should be watched from the tracking screen to activate monitoring
-final alertMonitorProvider = Provider<void>((ref) {
-  // Watch progression changes
-  final progression = ref.watch(stationProgressionProvider);
-  final alertManager = ref.read(alertManagerProvider.notifier);
-  
-  // Check alerts whenever progression updates
-  if (progression.stationRecords.isNotEmpty) {
-    // Use Future.microtask to avoid triggering during build
-    Future.microtask(() {
-      alertManager.checkAndTriggerAlerts();
-    });
-  }
-  
-  return;
 });
 
 /// Provider to check if alerts are enabled (permission granted)

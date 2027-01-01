@@ -383,6 +383,9 @@ class StationProgressionNotifier extends StateNotifier<StationProgressionState> 
 
   /// Initialize for a new journey
   Future<void> initializeJourney() async {
+    // A direction inferred on the last trip must not override this one.
+    _ref.read(directionManagerProvider.notifier).reset();
+
     final direction = _ref.read(effectiveDirectionProvider) ?? 
                       _ref.read(selectedDirectionProvider);
     final destination = _ref.read(selectedDestinationProvider);
@@ -470,8 +473,3 @@ final hasArrivedProvider = Provider<bool>((ref) {
   final progression = ref.watch(stationProgressionProvider);
   return progression.hasArrived;
 });
-
-/// Callback provider for progression updates from location tracking
-final progressionUpdateCallbackProvider = StateProvider<void Function(LocationUpdate)?>(
-  (ref) => null,
-);
