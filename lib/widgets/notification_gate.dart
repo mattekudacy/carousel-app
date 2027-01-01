@@ -18,6 +18,7 @@ Future<bool> ensureNotificationsAllowed(
     context: context,
     builder:
         (context) => AlertDialog(
+          scrollable: true,
           title: const Text('Notifications are off'),
           content: const Text(
             'The app cannot alert you before your stop. '

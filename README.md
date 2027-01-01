@@ -129,26 +129,29 @@ lib/
 ├── models/
 │   └── station.dart          # Station model and route direction enum
 ├── screens/
-│   ├── direction_selection_screen.dart
-│   ├── destination_selection_screen.dart
-│   └── tracking_screen.dart
+│   ├── set_alarm_screen.dart         # Stop, notice and readiness checks
+│   └── active_ride_screen.dart       # Stops left, ETA and route line
 ├── services/
 │   ├── station_provider.dart         # Station data management
 │   ├── location_tracking_service.dart # GPS tracking
-│   ├── station_detection_service.dart # Proximity detection
 │   ├── direction_inference_service.dart # Auto direction detection
 │   ├── station_progression_service.dart # Journey progress
+│   ├── ride_progress.dart            # Current and next stop, as shown
+│   ├── saved_trips.dart              # Home and Work trips
 │   ├── eta_service.dart              # ETA calculations
 │   ├── notification_service.dart     # Push notifications
 │   ├── alert_manager.dart            # Alert logic
 │   ├── edge_case_handler.dart        # Error handling
-│   └── theme_service.dart            # Theme management
+│   └── theme_service.dart            # Remembers light or dark
+├── theme/
+│   └── app_theme.dart                # Colours, text sizes, shapes
 ├── widgets/
-│   ├── live_status_display.dart
-│   ├── eta_display.dart
-│   ├── station_detection_display.dart
+│   ├── station_picker.dart
+│   ├── route_line.dart
+│   ├── readiness_checks.dart
 │   └── ...
 assets/
+├── fonts/                    # Plus Jakarta Sans, Instrument Sans (OFL)
 └── stations.json             # Station coordinates and data
 ```
 
