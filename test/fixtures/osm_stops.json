@@ -1,0 +1,253 @@
+{
+  "source": "OpenStreetMap relations 9453755 (northbound) and 10183711 (southbound), fetched 2027-01-01. Balintawak and Kaingin reordered northbound to match travel order.",
+  "license": "(c) OpenStreetMap contributors, ODbL 1.0 - https://www.openstreetmap.org/copyright",
+  "northbound": [
+    {
+      "name": "PITX",
+      "lat": 14.5111585,
+      "lng": 120.9917495
+    },
+    {
+      "name": "City of Dreams",
+      "lat": 14.5238415,
+      "lng": 120.9906633
+    },
+    {
+      "name": "DFA",
+      "lat": 14.5306567,
+      "lng": 120.9898607
+    },
+    {
+      "name": "SM Mall of Asia",
+      "lat": 14.5348194,
+      "lng": 120.9835441
+    },
+    {
+      "name": "Roxas Boulevard",
+      "lat": 14.5369301,
+      "lng": 120.9919341
+    },
+    {
+      "name": "Taft Avenue",
+      "lat": 14.5375473,
+      "lng": 120.9994468
+    },
+    {
+      "name": "Ayala",
+      "lat": 14.5491542,
+      "lng": 121.0283498
+    },
+    {
+      "name": "Buendia",
+      "lat": 14.5551623,
+      "lng": 121.0352755
+    },
+    {
+      "name": "Guadalupe",
+      "lat": 14.5685035,
+      "lng": 121.0460286
+    },
+    {
+      "name": "Ortigas",
+      "lat": 14.5861024,
+      "lng": 121.0561765
+    },
+    {
+      "name": "Santolan",
+      "lat": 14.6087514,
+      "lng": 121.0560877
+    },
+    {
+      "name": "Main Avenue",
+      "lat": 14.6139087,
+      "lng": 121.0536973
+    },
+    {
+      "name": "Nepa Q-Mart",
+      "lat": 14.6286593,
+      "lng": 121.0469188
+    },
+    {
+      "name": "GMA Kamuning",
+      "lat": 14.636735,
+      "lng": 121.0424408
+    },
+    {
+      "name": "Quezon Avenue",
+      "lat": 14.6416632,
+      "lng": 121.0392311
+    },
+    {
+      "name": "Philam QC",
+      "lat": 14.6475079,
+      "lng": 121.0354249
+    },
+    {
+      "name": "North Avenue",
+      "lat": 14.651449,
+      "lng": 121.0328929
+    },
+    {
+      "name": "SM City North EDSA",
+      "lat": 14.6560952,
+      "lng": 121.0281299
+    },
+    {
+      "name": "Roosevelt",
+      "lat": 14.6577129,
+      "lng": 121.0199604
+    },
+    {
+      "name": "Kaingin",
+      "lat": 14.6575943,
+      "lng": 121.0111833
+    },
+    {
+      "name": "Balintawak",
+      "lat": 14.657502,
+      "lng": 121.0051505
+    },
+    {
+      "name": "Bagong Barrio",
+      "lat": 14.6573861,
+      "lng": 120.9972602
+    },
+    {
+      "name": "Monumento/MCU",
+      "lat": 14.6572244,
+      "lng": 120.9861339
+    }
+  ],
+  "southbound": [
+    {
+      "name": "Monumento/MCU",
+      "lat": 14.6571443,
+      "lng": 120.9864051
+    },
+    {
+      "name": "Bagong Barrio",
+      "lat": 14.6573072,
+      "lng": 120.9978172
+    },
+    {
+      "name": "Balintawak",
+      "lat": 14.65739,
+      "lng": 121.005671
+    },
+    {
+      "name": "Kaingin",
+      "lat": 14.6574905,
+      "lng": 121.0119825
+    },
+    {
+      "name": "Roosevelt",
+      "lat": 14.6576052,
+      "lng": 121.0197038
+    },
+    {
+      "name": "SM City North EDSA",
+      "lat": 14.6557915,
+      "lng": 121.0290279
+    },
+    {
+      "name": "North Avenue",
+      "lat": 14.6511488,
+      "lng": 121.0329413
+    },
+    {
+      "name": "Philam QC",
+      "lat": 14.6470564,
+      "lng": 121.0355937
+    },
+    {
+      "name": "GMA Kamuning",
+      "lat": 14.6361912,
+      "lng": 121.0426618
+    },
+    {
+      "name": "Nepa Q-Mart",
+      "lat": 14.6281973,
+      "lng": 121.0470179
+    },
+    {
+      "name": "Main Avenue",
+      "lat": 14.6137222,
+      "lng": 121.0536837
+    },
+    {
+      "name": "Santolan",
+      "lat": 14.6085635,
+      "lng": 121.0560626
+    },
+    {
+      "name": "Ortigas",
+      "lat": 14.586387,
+      "lng": 121.0561499
+    },
+    {
+      "name": "Guadalupe",
+      "lat": 14.5682641,
+      "lng": 121.0458523
+    },
+    {
+      "name": "Buendia",
+      "lat": 14.5550009,
+      "lng": 121.0349221
+    },
+    {
+      "name": "One Ayala",
+      "lat": 14.5506287,
+      "lng": 121.0281285
+    },
+    {
+      "name": "Tramo",
+      "lat": 14.5380449,
+      "lng": 121.0037733
+    },
+    {
+      "name": "Taft Avenue",
+      "lat": 14.537718,
+      "lng": 120.9985378
+    },
+    {
+      "name": "Roxas Boulevard",
+      "lat": 14.5368824,
+      "lng": 120.991311
+    },
+    {
+      "name": "SM Mall of Asia",
+      "lat": 14.5348194,
+      "lng": 120.9835441
+    },
+    {
+      "name": "DFA",
+      "lat": 14.5298985,
+      "lng": 120.9895831
+    },
+    {
+      "name": "Ayala Malls Manila Bay",
+      "lat": 14.5233844,
+      "lng": 120.9901953
+    },
+    {
+      "name": "Ayala Malls Manila Bay",
+      "lat": 14.5233803,
+      "lng": 120.9901772
+    },
+    {
+      "name": "PITX LRT Station",
+      "lat": 14.5092944,
+      "lng": 120.9913145
+    },
+    {
+      "name": "PITX",
+      "lat": 14.5108962,
+      "lng": 120.9911883
+    },
+    {
+      "name": "PITX",
+      "lat": 14.5108873,
+      "lng": 120.9912163
+    }
+  ]
+}
