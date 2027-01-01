@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/station.dart';
 import '../services/station_provider.dart';
+import '../services/simulated_ride.dart';
+import '../widgets/notification_gate.dart';
 import '../widgets/alert_threshold_selector.dart';
 import 'tracking_screen.dart';
 
@@ -122,20 +124,20 @@ class DestinationSelectionScreen extends ConsumerWidget {
               child: const AlertThresholdSelector(),
             ),
           
+          if (simulateRideEnabled && selectedDestination != null)
+            TextButton.icon(
+              onPressed: () => _startTrip(context, ref, simulate: true),
+              icon: const Icon(Icons.play_circle_outline),
+              label: const Text('Simulate ride (test)'),
+            ),
+
           // Bottom Action Bar
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: FilledButton(
                 onPressed: selectedDestination != null
-                    ? () {
-                        // Navigate to tracking screen
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => const TrackingScreen(),
-                          ),
-                        );
-                      }
+                    ? () => _startTrip(context, ref)
                     : null,
                 style: FilledButton.styleFrom(
                   minimumSize: const Size(double.infinity, 56),
@@ -150,6 +152,20 @@ class DestinationSelectionScreen extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Future<void> _startTrip(
+    BuildContext context,
+    WidgetRef ref, {
+    bool simulate = false,
+  }) async {
+    if (!await ensureNotificationsAllowed(context, ref)) return;
+    if (!context.mounted) return;
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => TrackingScreen(simulate: simulate),
       ),
     );
   }

@@ -393,8 +393,3 @@ final speedStatusMessageProvider = Provider<String?>((ref) {
   }
   return null;
 });
-
-/// Callback provider for edge case monitoring from location updates
-final edgeCaseUpdateCallbackProvider = StateProvider<void Function(LocationUpdate)?>(
-  (ref) => null,
-);

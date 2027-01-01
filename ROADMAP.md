@@ -11,18 +11,18 @@ Android only until v2. Findings below come from reading the code and replaying s
 
 - [x] GitHub Actions runs the tests and builds an installable APK
 - [x] Ride-replay tests for every destination in both directions
-- [ ] "Simulate ride" mode in test builds, to test the alarm with the screen locked
+- [x] "Simulate ride" mode in test builds, to test the alarm with the screen locked
 
 ## Phase 1: Make the alarm work (v1.1)
 
-- [ ] Trigger alerts from the location stream, not from the tracking screen, which stops updating when the screen is off
-- [ ] Ask for notification permission on Android 13+
+- [x] Trigger alerts from the location stream, not from the tracking screen, which stops updating when the screen is off
+- [x] Ask for notification permission on Android 13+
 - [ ] Use a real alarm: looping sound, vibration, dismiss button, full-screen alert (#7, one sound first)
 - [ ] Correct station coordinates, with separate positions per direction where needed (#1). Arrival is never detected for:
   - Northbound: Tramo, Kamuning, Monumento
   - Southbound: Kamuning, Ayala, PITX
-- [ ] Reset the inferred direction between trips, so a return trip isn't tracked the wrong way
-- [ ] Make the system back button show the stop dialog
+- [x] Reset the inferred direction between trips, so a return trip isn't tracked the wrong way
+- [x] Make the system back button show the stop dialog
 - [ ] Wake the rider if GPS is lost, plus a backup timer (reworked #4)
 
 **Done when:** every ride-replay test passes with none skipped, and the alarm fires on a locked phone on several real commutes.

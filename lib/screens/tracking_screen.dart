@@ -5,9 +5,9 @@ import '../services/station_provider.dart';
 import '../services/location_tracking_service.dart';
 import '../services/direction_inference_service.dart';
 import '../services/station_progression_service.dart';
-import '../services/eta_service.dart';
 import '../services/alert_manager.dart';
 import '../services/edge_case_handler.dart';
+import '../services/simulated_ride.dart';
 import '../widgets/live_location_display.dart';
 import '../widgets/station_detection_display.dart';
 import '../widgets/direction_inference_display.dart';
@@ -17,7 +17,10 @@ import '../widgets/live_status_display.dart';
 import '../widgets/edge_case_warnings_display.dart';
 
 class TrackingScreen extends ConsumerStatefulWidget {
-  const TrackingScreen({super.key});
+  /// Play a fake ride to the destination instead of using GPS.
+  final bool simulate;
+
+  const TrackingScreen({super.key, this.simulate = false});
 
   @override
   ConsumerState<TrackingScreen> createState() => _TrackingScreenState();
@@ -33,36 +36,22 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
     super.initState();
     // Start tracking when screen opens
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final tracking = ref.read(locationTrackingNotifierProvider.notifier);
+      tracking.stopTracking();
+
+      // Reset alert and warning state for the new journey
+      ref.read(alertManagerProvider.notifier).reset();
+      ref.read(edgeCaseHandlerProvider.notifier).reset();
+
       // Initialize station progression
       await ref.read(stationProgressionProvider.notifier).initializeJourney();
-      
-      // Set up direction inference callback
-      ref.read(directionInferenceCallbackProvider.notifier).state = (update) {
-        ref.read(directionManagerProvider.notifier).updateWithLocation(update);
-      };
-      
-      // Set up progression update callback
-      ref.read(progressionUpdateCallbackProvider.notifier).state = (update) {
-        ref.read(stationProgressionProvider.notifier).updateLocation(update);
-      };
-      
-      // Set up ETA computation callback
-      ref.read(etaUpdateCallbackProvider.notifier).state = (update) {
-        ref.read(etaComputationProvider)(update);
-      };
-      
-      // Reset alert state for new journey
-      ref.read(alertManagerProvider.notifier).reset();
-      
-      // Reset edge case handler for new journey
-      ref.read(edgeCaseHandlerProvider.notifier).reset();
-      
-      // Set up edge case monitoring callback
-      ref.read(edgeCaseUpdateCallbackProvider.notifier).state = (update) {
-        ref.read(edgeCaseHandlerProvider.notifier).processLocationUpdate(update);
-      };
-      
-      ref.read(locationTrackingNotifierProvider.notifier).startTracking();
+
+      List<RidePoint>? route;
+      if (widget.simulate) {
+        final records = ref.read(stationProgressionProvider).stationRecords;
+        route = buildRoute([for (final r in records) r.station]);
+      }
+      await tracking.startTracking(simulatedRoute: route);
     });
   }
 
@@ -80,9 +69,6 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
     // Watch tracking state to rebuild on updates
     ref.watch(locationTrackingNotifierProvider);
     
-    // Watch alert monitor to trigger notifications on progression changes
-    ref.watch(alertMonitorProvider);
-
     if (destination == null || direction == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Error')),
@@ -92,10 +78,16 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
       );
     }
 
-    return Scaffold(
+    // Alerts run as long as tracking does, so system back must ask first.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _showStopTrackingDialog(context);
+      },
+      child: Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: const Text('Tracking'),
+        title: Text(widget.simulate ? 'Simulated' : 'Tracking'),
         centerTitle: true,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
@@ -259,6 +251,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

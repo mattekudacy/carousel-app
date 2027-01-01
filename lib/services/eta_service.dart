@@ -331,8 +331,3 @@ final etaComputationProvider = Provider<void Function(LocationUpdate)>((ref) {
     ref.read(etaResultProvider.notifier).state = result;
   };
 });
-
-/// Callback provider for ETA updates from location tracking
-final etaUpdateCallbackProvider = StateProvider<void Function(LocationUpdate)?>(
-  (ref) => null,
-);

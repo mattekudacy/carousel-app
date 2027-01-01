@@ -6,6 +6,9 @@ import 'package:geolocator/geolocator.dart';
 import 'station_progression_service.dart';
 import 'eta_service.dart';
 import 'edge_case_handler.dart';
+import 'direction_inference_service.dart';
+import 'alert_manager.dart';
+import 'simulated_ride.dart';
 
 /// Represents a location update with smoothed speed
 class LocationUpdate {
@@ -58,8 +61,12 @@ class LocationTrackingService {
   /// Whether tracking is currently active
   bool get isTracking => _isTracking;
 
-  /// Start tracking location
-  Future<bool> startTracking() async {
+  Timer? _simulationTimer;
+
+  /// Start tracking location. With [simulatedRoute], real GPS fixes are
+  /// ignored and the route is played instead. The location stream still runs,
+  /// so Android keeps the same foreground service and wake lock as a real trip.
+  Future<bool> startTracking({List<RidePoint>? simulatedRoute}) async {
     if (_isTracking) return true;
 
     // Check permissions first
@@ -93,12 +100,17 @@ class LocationTrackingService {
     _positionSubscription = Geolocator.getPositionStream(
       locationSettings: locationSettings,
     ).listen(
-      _handlePositionUpdate,
+      simulatedRoute == null ? _handlePositionUpdate : (_) {},
       onError: (error) {
         // Handle location stream errors silently
         debugPrint('Location stream error: $error');
       },
     );
+
+    if (simulatedRoute != null) {
+      _playRoute(simulatedRoute);
+      return true;
+    }
 
     // Get initial position
     try {
@@ -115,8 +127,23 @@ class LocationTrackingService {
     return true;
   }
 
+  void _playRoute(List<RidePoint> route) {
+    var tick = 0;
+    _simulationTimer = Timer.periodic(simulationTick, (_) {
+      // Wait at the first point so there is time to lock the phone.
+      final index = tick++ - simulationStartTicks;
+      if (index >= route.length) return;
+      final point = route[index < 0 ? 0 : index];
+      _handlePositionUpdate(
+        simulatedPosition(point, moving: index >= 0, at: DateTime.now()),
+      );
+    });
+  }
+
   /// Stop tracking location
   void stopTracking() {
+    _simulationTimer?.cancel();
+    _simulationTimer = null;
     _isTracking = false;
     _positionSubscription?.cancel();
     _positionSubscription = null;
@@ -240,16 +267,8 @@ class LocationTrackingNotifier extends StateNotifier<LocationTrackingState> {
   LocationTrackingNotifier(this._trackingService, this._ref)
       : super(const LocationTrackingState());
 
-  Future<bool> startTracking() async {
+  Future<bool> startTracking({List<RidePoint>? simulatedRoute}) async {
     if (state.isTracking) return true;
-
-    final started = await _trackingService.startTracking();
-    if (!started) {
-      state = state.copyWith(
-        error: 'Failed to start tracking. Check permissions.',
-      );
-      return false;
-    }
 
     _subscription = _trackingService.locationStream.listen(
       (update) {
@@ -259,22 +278,36 @@ class LocationTrackingNotifier extends StateNotifier<LocationTrackingState> {
           error: null,
         );
         
-        // Feed location update to direction inference
-        _ref.read(directionInferenceCallbackProvider)?.call(update);
-        
-        // Feed location update to station progression
-        _ref.read(progressionUpdateCallbackProvider)?.call(update);
-        
-        // Feed location update to ETA computation
-        _ref.read(etaUpdateCallbackProvider)?.call(update);
-        
-        // Feed location update to edge case handler
-        _ref.read(edgeCaseUpdateCallbackProvider)?.call(update);
+        // Everything that must keep working with the screen off runs from
+        // here. Widgets and watched providers stop updating in the background.
+        _ref
+            .read(directionManagerProvider.notifier)
+            .updateWithLocation(update);
+        _ref
+            .read(stationProgressionProvider.notifier)
+            .updateLocation(update);
+        _ref.read(etaComputationProvider)(update);
+        _ref
+            .read(edgeCaseHandlerProvider.notifier)
+            .processLocationUpdate(update);
+        _ref.read(alertManagerProvider.notifier).checkAndTriggerAlerts();
       },
       onError: (error) {
         state = state.copyWith(error: error.toString());
       },
     );
+
+    final started = await _trackingService.startTracking(
+      simulatedRoute: simulatedRoute,
+    );
+    if (!started) {
+      _subscription?.cancel();
+      _subscription = null;
+      state = state.copyWith(
+        error: 'Failed to start tracking. Check permissions.',
+      );
+      return false;
+    }
 
     state = state.copyWith(isTracking: true, error: null);
     return true;
@@ -325,9 +358,3 @@ final locationTrackingNotifierProvider =
   final trackingService = ref.watch(locationTrackingServiceProvider);
   return LocationTrackingNotifier(trackingService, ref);
 });
-
-/// Callback provider for direction inference integration
-/// This allows the direction inference service to receive location updates
-final directionInferenceCallbackProvider = StateProvider<void Function(LocationUpdate)?>(
-  (ref) => null,
-);
