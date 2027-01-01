@@ -9,8 +9,8 @@ Android only until v2. Findings below come from reading the code and replaying s
 
 ## Phase 0: Build and test setup
 
-- [ ] GitHub Actions runs the tests and builds an installable APK
-- [ ] Ride-replay tests for every destination in both directions
+- [x] GitHub Actions runs the tests and builds an installable APK
+- [x] Ride-replay tests for every destination in both directions
 - [ ] "Simulate ride" mode in test builds, to test the alarm with the screen locked
 
 ## Phase 1: Make the alarm work (v1.1)
