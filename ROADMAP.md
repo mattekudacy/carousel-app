@@ -31,7 +31,7 @@ Android only until v2. Findings below come from reading the code and replaying s
 
 Design for someone tired, standing in a bus, using one hand.
 
-Problems today:
+Problems before the redesign:
 
 - The tracking screen repeats the same facts in several cards, and they can disagree: in the screenshots the next stop is both Monumento and Balintawak
 - Status chips squeeze the title down to "Tr..." and are hard to read on purple
@@ -43,21 +43,21 @@ Problems today:
 Plan:
 
 - [ ] **Agree on the design first:** mock up the four screens below before changing code
-- [ ] **Home:** one-tap saved trips (Home, Work) and recent destinations, with direction and station on one screen
-- [ ] **Ready to sleep:** check alarm volume, permissions, battery settings and GPS, with a test alarm button
-- [ ] **Tracking:** one large answer (stops left and ETA), one route line, one status message; move speed and technical info to a debug screen
+- [ ] **Home:** one-tap saved trips (Home, Work) and recent destinations, with direction and station on one screen. Done except recent destinations
+- [ ] **Ready to sleep:** check alarm volume, permissions, battery settings and GPS, with a test alarm button. Notification and location checks are done, on the home screen
+- [x] **Tracking:** one large answer (stops left and ETA), one route line, one status message; move speed and technical info to a debug screen
 - [ ] **Alarm:** full screen, readable half-asleep, large dismiss button
-- [ ] One source of truth for current and next station
+- [x] One source of truth for current and next station
 - [ ] New visual identity and app icon, replacing the DOTr logo, which suggests official affiliation
-- [ ] All colours from the theme, checked in light and dark
-- [ ] Larger text and touch targets, and screen-reader labels
+- [x] All colours from the theme, checked in light and dark
+- [x] Larger text and touch targets, and screen-reader labels
 - [ ] Text moved to translation files, ready for Tagalog
 
 **Done when:** a saved trip starts in one tap, and every screen works in dark mode and at large text size.
 
 ## Phase 3: Everyday features (v1.3)
 
-- [ ] Remember the alert threshold
+- [x] Remember the alert threshold
 - [ ] "Missed your stop" alert
 - [ ] Auto-stop on arrival (#5, without waiting for #3)
 - [ ] Live progress on the lock screen
